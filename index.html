@@ -220,8 +220,6 @@ button:hover,.main-button:hover {
 
 }
 
-button:disabled { opacity:.6; cursor:not-allowed; }
-
 .gold { background:var(--gold); color:var(--navy); }
 
 input,select {
@@ -442,27 +440,7 @@ footer a { color:var(--gold); }
 
       <label for="phone">Recipient Phone Number</label>
 
-      <input
-
-        id="phone"
-
-        type="tel"
-
-        inputmode="numeric"
-
-        maxlength="10"
-
-        minlength="10"
-
-        pattern="[0-9]{10}"
-
-        placeholder="Enter exactly 10 digits"
-
-        title="Enter exactly 10 digits"
-
-        required
-
-      >
+      <input id="phone" type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="Enter the number receiving the data" required>
 
       <div class="payment">
 
@@ -478,33 +456,9 @@ footer a { color:var(--gold); }
 
       </div>
 
-      <label for="transaction">4-Digit Transaction Reference</label>
+      <label for="transaction">MoMo Transaction Code (to confirm order)</label>
 
-      <input
-
-        id="transaction"
-
-        type="text"
-
-        inputmode="numeric"
-
-        maxlength="4"
-
-        minlength="4"
-
-        pattern="[0-9]{4}"
-
-        placeholder="Enter 4-digit reference"
-
-        title="Enter exactly 4 digits"
-
-        autocomplete="off"
-
-        required
-
-      >
-
-      <p class="note">Enter a 4-digit order reference only. Never enter your actual Mobile Money PIN.</p>
+      <input id="transaction" type="text" inputmode="numeric" maxlength="4" minlength="4" pattern="[0-9]{4}" placeholder="Enter your MoMo transaction code" required>
 
       <button type="submit" class="main-button" style="width:100%">SUBMIT DATA ORDER</button>
 
@@ -560,27 +514,7 @@ footer a { color:var(--gold); }
 
       <label>Telephone Number</label>
 
-      <input
-
-        name="telephone"
-
-        type="tel"
-
-        inputmode="numeric"
-
-        maxlength="10"
-
-        minlength="10"
-
-        pattern="[0-9]{10}"
-
-        placeholder="Enter exactly 10 digits"
-
-        title="Enter exactly 10 digits"
-
-        required
-
-      >
+      <input name="telephone" type="tel" placeholder="Enter your telephone number" required>
 
       <label>Email Address</label>
 
@@ -632,53 +566,15 @@ footer a { color:var(--gold); }
 
       <label>Next of Kin Number</label>
 
-      <input
+      <input name="nextOfKinNumber" type="tel" placeholder="Enter next of kin's number" required>
 
-        name="nextOfKinNumber"
+      <label>Mobile Money Number</label>
 
-        type="tel"
-
-        inputmode="numeric"
-
-        maxlength="10"
-
-        minlength="10"
-
-        pattern="[0-9]{10}"
-
-        placeholder="Enter exactly 10 digits"
-
-        title="Enter exactly 10 digits"
-
-        required
-
-      >
+      <input name="momoNumber" type="tel" placeholder="Enter your MoMo number" required>
 
       <label>Enter 4-Digit Confirmation Code</label>
 
-      <input
-
-        name="confirmationCode"
-
-        type="password"
-
-        inputmode="numeric"
-
-        maxlength="4"
-
-        minlength="4"
-
-        pattern="[0-9]{4}"
-
-        placeholder="Enter 4-digit code"
-
-        title="Enter exactly 4 digits"
-
-        autocomplete="new-password"
-
-        required
-
-      >
+      <input name="confirmationCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Enter 4-digit code" required>
 
       <button type="submit" style="width:100%">SUBMIT APPLICATION</button>
 
@@ -759,30 +655,6 @@ function showSection(section) {
   document.getElementById(section).scrollIntoView({behavior:"smooth"});
 
 }
-
-// Allow only digits and limit the maximum length.
-
-function restrictToDigits(input, maxLength) {
-
-  input.addEventListener("input", () => {
-
-    input.value = input.value.replace(/[^0-9]/g, "").slice(0, maxLength);
-
-  });
-
-}
-
-restrictToDigits(document.getElementById("phone"), 10);
-
-restrictToDigits(document.getElementById("transaction"), 4);
-
-const vendorForm = document.getElementById("vendorForm");
-
-restrictToDigits(vendorForm.elements.telephone, 10);
-
-restrictToDigits(vendorForm.elements.nextOfKinNumber, 10);
-
-restrictToDigits(vendorForm.elements.confirmationCode, 4);
 
 const bundles = {
 
@@ -874,26 +746,6 @@ document.getElementById("orderForm").addEventListener("submit", async (event) =>
 
   successBox.classList.add("hidden");
 
-  const phone = document.getElementById("phone").value.trim();
-
-  const transaction = document.getElementById("transaction").value.trim();
-
-  if (!/^[0-9]{10}$/.test(phone)) {
-
-    errorBox.textContent = "The recipient phone number must contain exactly 10 digits.";
-
-    return;
-
-  }
-
-  if (!/^[0-9]{4}$/.test(transaction)) {
-
-    errorBox.textContent = "The transaction reference must contain exactly 4 digits.";
-
-    return;
-
-  }
-
   if (!bundleSelect.value) {
 
     errorBox.textContent = "Please select a data bundle.";
@@ -914,9 +766,9 @@ document.getElementById("orderForm").addEventListener("submit", async (event) =>
 
     price,
 
-    phone,
+    phone:document.getElementById("phone").value.trim(),
 
-    transaction
+    transaction:document.getElementById("transaction").value.trim()
 
   };
 
@@ -970,39 +822,9 @@ document.getElementById("orderForm").addEventListener("submit", async (event) =>
 
 });
 
-vendorForm.addEventListener("submit", (event) => {
+document.getElementById("vendorForm").addEventListener("submit", (event) => {
 
   event.preventDefault();
-
-  const telephone = vendorForm.elements.telephone.value.trim();
-
-  const nextOfKinNumber = vendorForm.elements.nextOfKinNumber.value.trim();
-
-  const confirmationCode = vendorForm.elements.confirmationCode.value.trim();
-
-  if (!/^[0-9]{10}$/.test(telephone)) {
-
-    alert("The vendor telephone number must contain exactly 10 digits.");
-
-    return;
-
-  }
-
-  if (!/^[0-9]{10}$/.test(nextOfKinNumber)) {
-
-    alert("The next of kin number must contain exactly 10 digits.");
-
-    return;
-
-  }
-
-  if (!/^[0-9]{4}$/.test(confirmationCode)) {
-
-    alert("The confirmation code must contain exactly 4 digits.");
-
-    return;
-
-  }
 
   alert("The vendor application form is ready. We still need to connect it securely to your Telegram notification system before applications can be submitted. Please wait for the next setup step.");
 
